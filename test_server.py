@@ -91,13 +91,13 @@ class TestAgenticRAGAPI:
         
         # Verify crew.kickoff was called with correct inputs
         mock_crew_instance.kickoff.assert_called_once_with(inputs={"query": query})
-        assert result == "AI is artificial intelligence."
+        assert result == {"raw": "AI is artificial intelligence."}
     
     def test_encode_response(self, api_instance):
         """Test response encoding."""
         output = "This is a test response."
         result = api_instance.encode_response(output)
-        assert result == {"output": output}
+        assert result == {"output": {"raw": output}}
         assert isinstance(result, dict)
     
     @patch('server.Agent')
@@ -122,8 +122,8 @@ class TestAgenticRAGAPI:
         
         # Verify
         assert query == "Test query"
-        assert prediction == "Complete response"
-        assert response == {"output": "Complete response"}
+        assert prediction == {"raw": "Complete response"}
+        assert response == {"output": {"raw": "Complete response"}}
 
 
 class TestIntegration:

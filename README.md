@@ -1,75 +1,136 @@
-# 100% Private Agentic RAG API
+# Agentic RAG (Private) — LitServe + FastAPI + React
 
-A complete AI-powered research and writing assistant using CrewAI and LitServe with a modern web interface.
+A local-first research + writing assistant powered by **CrewAI agents**, exposed via **LitServe**, with a **FastAPI** backend and a modern **React + TypeScript + Tailwind** frontend.
 
-## Features
+## What you get
 
-✨ **Agentic AI System** - Multi-agent collaboration with researcher and writer agents  
-🔒 **100% Private** - Run completely locally with Ollama or use your own API keys  
-🌐 **Modern Web UI** - Beautiful dark-themed interface with glassmorphism effects  
-📊 **Query History** - Track and revisit previous queries  
-💾 **Export Options** - Export responses as JSON, Markdown, or Plain Text  
-🎨 **Theme Toggle** - Switch between dark and light themes  
-🧪 **Comprehensive Tests** - Full test suite included
+- **Agentic AI workflow**: Researcher + Writer agents
+- **Local-friendly**: run in **SIMPLE_MODE** (no keys) or enable real agents with your own keys
+- **Modern UI**: React frontend with history, export, themes, shortcuts
+- **Clean API**: FastAPI `/api/*` endpoints + docs at `/docs`
 
-## Installation
+## Prerequisites
 
-1. **Clone the repository**
+- **Python**: 3.10+ recommended
+- **Node.js**: 18+ (20+ recommended) for the React frontend
 
-2. **Install dependencies**:
+## Quickstart (recommended)
+
+### macOS / Linux
 
 ```bash
+python -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
+
+# First run suggestion: SIMPLE_MODE=true (no API keys required)
+./start_all_with_frontend.sh
 ```
 
-3. **Configure environment variables**:
+Open:
+- **React UI**: `http://localhost:3000`
+- **FastAPI docs**: `http://localhost:5000/docs`
 
-Rename `.env.example` to `.env` and add your API keys:
+### Windows
 
-```bash
-SERPER_API_KEY=your-serper-api-key
-OPENAI_API_KEY=your-openai-api-key
+```bat
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+
+start_all.bat
 ```
 
-4. **(Optional) Use Local LLM with Ollama**:
+In a second terminal for the frontend:
 
-Download Ollama and run:
-
-```bash
-ollama pull qwen3
+```bat
+cd frontend
+npm install
+npm run dev
 ```
 
-Then uncomment the `llm` lines in `server.py` to use the local model.
+Open **React UI** at `http://localhost:3000`.
 
-## Usage
+## Manual run (3 terminals)
 
-### Option 1: Web UI (Recommended)
-
-1. **Start the LitServe API server** (in one terminal):
+### Terminal 1 — LitServe (agents)
 
 ```bash
 python server.py
 ```
 
-2. **Start the web application** (in another terminal):
+### Terminal 2 — FastAPI backend
 
 ```bash
 python app.py
 ```
 
-3. **Open your browser** to `http://localhost:5000`
+### Terminal 3 — React frontend
 
-4. **Start asking questions!** The AI agents will research and provide comprehensive answers.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-### Option 2: Command Line
+## Configuration (.env)
 
-1. **Start the server**:
+Create a `.env` file in the repo root (this repo does not ship a `.env.example`).
+
+### Minimal (fastest first run)
+
+```bash
+SIMPLE_MODE=true
+```
+
+### Full mode (real agents)
+
+```bash
+SIMPLE_MODE=false
+
+# LLM (recommended)
+OPENROUTER_API_KEY=your_key_here
+
+# Optional: web search tool used by the researcher agent
+SERPER_API_KEY=your_key_here
+
+# Optional: if you prefer OpenAI-compatible env var
+OPENAI_API_KEY=your_key_here
+
+# Optional: FastAPI -> LitServe URL (only change if LitServe is not local)
+LITSERVE_URL=http://localhost:8000
+```
+
+Notes:
+- `SIMPLE_MODE=true` makes `server.py` return instant placeholder responses so you can verify the stack end-to-end.
+- The frontend proxies `/api/*` to `http://localhost:5000` (see `frontend/vite.config.ts`).
+
+## Ports & URLs
+
+- **React frontend**: `http://localhost:3000`
+- **FastAPI backend**: `http://localhost:5000`
+  - Docs: `http://localhost:5000/docs`
+  - Health: `http://localhost:5000/api/health`
+- **LitServe API**: `http://localhost:8000`
+  - Predict: `POST /predict`
+  - Health: `GET /health`
+
+## API endpoints (FastAPI)
+
+- `POST /api/query` — submit a query
+- `GET /api/history` — fetch history
+- `DELETE /api/history` — clear history
+- `GET /api/health` — health check (includes LitServe reachability)
+
+## CLI usage
+
+Start LitServe first:
 
 ```bash
 python server.py
 ```
 
-2. **Run queries** (in another terminal):
+Then query from another terminal:
 
 ```bash
 python client.py --query "What is quantum computing?"
@@ -77,57 +138,32 @@ python client.py --query "What is quantum computing?"
 
 ## Testing
 
-Run the comprehensive test suite:
-
 ```bash
-pytest test_server.py -v
+pytest -v
 ```
-
-This will run:
-- Unit tests for API components
-- Integration tests for agent workflows
-- Error handling tests
-
-## Architecture
-
-- **server.py** - LitServe API with CrewAI agents (Researcher + Writer)
-- **app.py** - Flask web server for the UI
-- **client.py** - Command-line client
-- **static/** - Modern web interface (HTML, CSS, JavaScript)
-- **test_server.py** - Comprehensive test suite
-
-## API Endpoints
-
-### Web Application
-- `GET /` - Web UI
-- `POST /api/query` - Submit a query
-- `GET /api/history` - Get query history
-- `DELETE /api/history` - Clear history
-- `GET /api/health` - Health check
-
-### LitServe API
-- `POST /predict` - Direct API access
 
 ## Troubleshooting
 
-**Web UI shows "API Server Offline"**
-- Make sure `server.py` is running on port 8000
-- Check that both servers are running simultaneously
+### UI says “API server offline”
 
-**Tests failing**
-- Ensure all dependencies are installed: `pip install -r requirements.txt`
-- Check that your `.env` file is properly configured
+- Ensure **LitServe** is running: `python server.py` (port **8000**)
+- Ensure **FastAPI** is running: `python app.py` (port **5000**)
 
-**Slow responses**
-- The AI agents perform real web searches and analysis
-- Typical response time: 30-60 seconds
-- Consider using a local LLM with Ollama for faster responses
+### Port already in use
 
-## Keyboard Shortcuts (Web UI)
+- Frontend port is configured in `frontend/vite.config.ts` (**3000**)
+- FastAPI runs on **5000** (see bottom of `app.py`)
+- LitServe runs on **8000** (see bottom of `server.py`)
 
-- `Ctrl/Cmd + Enter` - Submit query
-- `Ctrl/Cmd + K` - Focus input field
+### Slow responses in full mode
 
-## Contribution
+- The research agent may do web search + multi-step reasoning (30–60s is normal)
+- For a quick sanity-check, set `SIMPLE_MODE=true` and restart `server.py`
 
-Contributions are welcome! Please fork the repository and submit a pull request with your improvements.
+## Project layout
+
+- `server.py` — LitServe API, CrewAI agents, SIMPLE_MODE toggle
+- `app.py` — FastAPI backend, proxies to LitServe, stores in-memory history
+- `frontend/` — React UI (Vite/Tailwind/TypeScript)
+- `client.py` — CLI client
+- `test_server.py` — tests
